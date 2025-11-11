@@ -1,0 +1,12 @@
+{
+  "name": "photobooth-web-app",
+  "version": "2.0.0",
+  "description": "Advanced photobooth web application with Supabase integration and modern features",
+  "scripts": {
+    "dev": "http-server -p 3000 -c-1 --cors -a localhost"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1",
+    "@supabase/supabase-js": "^2.38.4"
+  }
+}

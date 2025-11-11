@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoBooth Studio Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="logo-animation">
+                <i class="fas fa-camera"></i>
+                <span>PhotoBooth Studio Pro</span>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <p class="loading-text">Đang khởi tạo camera...</p>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app-container">
+        <!-- Navigation Header -->
+        <nav class="main-nav">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <i class="fas fa-camera brand-icon"></i>
+                    <h1 class="brand-title">PhotoBooth Studio Pro</h1>
+                    <span class="beta-badge">Beta</span>
+                </div>
+                
+                <div class="nav-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-images"></i>
+                        <span id="photoCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-users"></i>
+                        <span id="userCount">1</span>
+                    </div>
+                    <div class="stat-item online-status">
+                        <i class="fas fa-circle"></i>
+                        <span>Online</span>
+                    </div>
+                </div>
+
+                <div class="nav-actions">
+                    <button id="aiModeBtn" class="nav-btn ai-btn">
+                        <i class="fas fa-magic"></i>
+                        <span>AI Mode</span>
+                    </button>
+                    <button id="liveShareBtn" class="nav-btn">
+                        <i class="fas fa-broadcast-tower"></i>
+                    </button>
+                    <button id="galleryBtn" class="nav-btn">
+                        <i class="fas fa-images"></i>
+                    </button>
+                    <button id="settingsBtn" class="nav-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <div class="user-profile">
+                        <img id="userAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=40&h=40&fit=crop&crop=faces&q=80" alt="User">
+                        <div class="profile-dropdown">
+                            <button id="loginBtn">Đăng nhập</button>
+                            <button id="logoutBtn" style="display:none">Đăng xuất</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Layout -->
+        <main class="main-layout">
+            <!-- Camera Section -->
+            <section class="camera-workspace">
+                <div class="workspace-header">
+                    <div class="mode-tabs">
+                        <button class="mode-tab active" data-mode="photo">
+                            <i class="fas fa-camera"></i>
+                            <span>Ảnh</span>
+                        </button>
+                        <button class="mode-tab" data-mode="video">
+                            <i class="fas fa-video"></i>
+                            <span>Video</span>
+                        </button>
+                        <button class="mode-tab" data-mode="gif">
+                            <i class="fas fa-film"></i>
+                            <span>GIF</span>
+                        </button>
+                        <button class="mode-tab" data-mode="collage">
+                            <i class="fas fa-th"></i>
+                            <span>Collage</span>
+                        </button>
+                        <button class="mode-tab" data-mode="ai">
+                            <i class="fas fa-robot"></i>
+                            <span>AI Studio</span>
+                        </button>
+                    </div>
+                    
+                    <div class="workspace-actions">
+                        <button id="fullscreenBtn" class="action-btn">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button id="mirrorModeBtn" class="action-btn">
+                            <i class="fas fa-mirror"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="camera-stage">
+                    <div class="camera-viewport">
+                        <video id="video" autoplay playsinline muted></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        
+                        <!-- AR/Filter Overlays -->
+                        <div id="arOverlay" class="ar-overlay"></div>
+                        <div id="frameOverlay" class="frame-overlay"></div>
+                        
+                        <!-- Live Effects -->
+                        <div class="live-effects">
+                            <div id="particleSystem" class="particle-system"></div>
+                            <div id="motionTracker" class="motion-tracker"></div>
+                        </div>
+                        
+                        <!-- Interactive Elements -->
+                        <div id="interactiveElements" class="interactive-elements"></div>
+                        
+                        <!-- Countdown & Status -->
+                        <div id="countdownOverlay" class="countdown-overlay">
+                            <div class="countdown-circle">
+                                <svg class="countdown-svg" width="120" height="120">
+                                    <circle cx="60" cy="60" r="50" class="countdown-bg"></circle>
+                                    <circle cx="60" cy="60" r="50" class="countdown-progress"></circle>
+                                </svg>
+                                <div class="countdown-number">3</div>
+                            </div>
+                            <div class="countdown-message">Chuẩn bị tạo dáng!</div>
+                        </div>
+                        
+                        <div id="captureIndicator" class="capture-indicator">
+                            <div class="pulse-ring"></div>
+                            <div class="recording-dot"></div>
+                        </div>
+                        
+                        <!-- Flash Effect -->
+                        <div id="flashEffect" class="flash-effect"></div>
+                        
+                        <!-- Camera Info -->
+                        <div class="camera-info">
+                            <div class="resolution-indicator">
+                                <i class="fas fa-video"></i>
+                                <span id="resolutionText">1920x1080</span>
+                            </div>
+                            <div class="fps-indicator">
+                                <span id="fpsText">30 FPS</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Camera Controls -->
+                    <div class="camera-controls-panel">
+                        <div class="primary-controls">
+                            <button id="switchCameraBtn" class="control-btn secondary">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            
+                            <div class="capture-group">
+                                <button id="captureBtn" class="capture-btn">
+                                    <div class="capture-ring"></div>
+                                    <div class="capture-center">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                </button>
+                                <div class="capture-modes">
+                                    <button class="mini-mode active" data-capture="single">
+                                        <i class="fas fa-camera"></i>
+                                    </button>
+                                    <button class="mini-mode" data-capture="burst">
+                                        <i class="fas fa-images"></i>
+                                    </button>
+                                    <button class="mini-mode" data-capture="timer">
+                                        <i class="fas fa-clock"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button id="galleryPreviewBtn" class="control-btn secondary">
+                                <div class="gallery-preview">
+                                    <img id="lastPhotoThumb" src="" alt="Last photo">
+                                    <i class="fas fa-images fallback-icon"></i>
+                                </div>
+                            </button>
+                        </div>
+                        
+                        <div class="secondary-controls">
+                            <button id="voiceControlBtn" class="mini-control">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button id="gestureControlBtn" class="mini-control">
+                                <i class="fas fa-hand-paper"></i>
+                            </button>
+                            <button id="autoModeBtn" class="mini-control">
+                                <i class="fas fa-magic"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Panel -->
+            <aside class="control-panel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" data-panel="capture">
+                        <i class="fas fa-camera"></i>
+                        <span>Chụp ảnh</span>
+                    </button>
+                    <button class="panel-tab" data-panel="effects">
+                        <i class="fas fa-magic"></i>
+                        <span>Hiệu ứng</span>
+                    </button>
+                    <button class="panel-tab" data-panel="frames">
+                        <i class="fas fa-border-style"></i>
+                        <span>Khung ảnh</span>
+                    </button>
+                    <button class="panel-tab" data-panel="ai">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Tools</span>
+                    </button>
+                </div>
+
+                <!-- Capture Panel -->
+                <div id="capturePanel" class="panel-content active">
+                    <div class="control-section">
+                        <h3>Chế độ chụp</h3>
+                        <div class="mode-grid">
+                            <div class="mode-card active" data-mode="single">
+                                <i class="fas fa-camera"></i>
+                                <span>Ảnh đơn</span>
+                                <div class="mode-badge">Nhanh</div>
+                            </div>
+                            <div class="mode-card" data-mode="burst">
+                                <i class="fas fa-images"></i>
+                                <span>Chụp nhanh</span>
+                                <div class="mode-badge">5 ảnh</div>
+                            </div>
+                            <div class="mode-card" data-mode="strip">
+                                <i class="fas fa-film"></i>
+                                <span>Dải ảnh</span>
+                                <div class="mode-badge">Classic</div>
+                            </div>
+                            <div class="mode-card" data-mode="collage">
+                                <i class="fas fa-th"></i>
+                                <span>Collage</span>
+                                <div class="mode-badge">Mới</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Cài đặt camera</h3>
+                        <div class="settings-grid">
+                            <div class="setting-item">
+                                <label>Độ phân giải</label>
+                                <select id="resolutionSelect" class="setting-select">
+                                    <option value="1920x1080">Full HD (1920x1080)</option>
+                                    <option value="1280x720">HD (1280x720)</option>
+                                    <option value="3840x2160">4K (3840x2160)</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>Chất lượng</label>
+                                <div class="quality-slider">
+                                    <input type="range" id="qualitySlider" min="0.5" max="1" step="0.1" value="0.9">
+                                    <span class="quality-value">90%</span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>Tự động lấy nét</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="autofocusToggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Timer & Countdown</h3>
+                        <div class="timer-options">
+                            <button class="timer-btn active" data-timer="0">Không</button>
+                            <button class="timer-btn" data-timer="3">3s</button>
+                            <button class="timer-btn" data-timer="5">5s</button>
+                            <button class="timer-btn" data-timer="10">10s</button>
+                        </div>
+                        <div class="advanced-timer">
+                            <div class="setting-item">
+                                <label>Tự động chụp</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="autoShootToggle">
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>Interval (giây)</label>
+                                <input type="number" id="intervalInput" value="5" min="1" max="60" class="number-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Effects Panel -->
+                <div id="effectsPanel" class="panel-content">
+                    <div class="control-section">
+                        <h3>Bộ lọc màu</h3>
+                        <div class="filter-grid">
+                            <div class="filter-card active" data-filter="none">
+                                <div class="filter-preview original"></div>
+                                <span>Gốc</span>
+                            </div>
+                            <div class="filter-card" data-filter="vintage">
+                                <div class="filter-preview vintage"></div>
+                                <span>Vintage</span>
+                            </div>
+                            <div class="filter-card" data-filter="bw">
+                                <div class="filter-preview bw"></div>
+                                <span>Đen trắng</span>
+                            </div>
+                            <div class="filter-card" data-filter="sepia">
+                                <div class="filter-preview sepia"></div>
+                                <span>Sepia</span>
+                            </div>
+                            <div class="filter-card" data-filter="warm">
+                                <div class="filter-preview warm"></div>
+                                <span>Ấm áp</span>
+                            </div>
+                            <div class="filter-card" data-filter="cool">
+                                <div class="filter-preview cool"></div>
+                                <span>Lạnh</span>
+                            </div>
+                            <div class="filter-card" data-filter="dramatic">
+                                <div class="filter-preview dramatic"></div>
+                                <span>Kịch tính</span>
+                            </div>
+                            <div class="filter-card" data-filter="neon">
+                                <div class="filter-preview neon"></div>
+                                <span>Neon</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Điều chỉnh nâng cao</h3>
+                        <div class="adjustment-controls">
+                            <div class="adjustment-item">
+                                <label>Độ sáng</label>
+                                <input type="range" id="brightnessSlider" min="-100" max="100" value="0" class="adjustment-slider">
+                                <span class="adjustment-value">0</span>
+                            </div>
+                            <div class="adjustment-item">
+                                <label>Độ tương phản</label>
+                                <input type="range" id="contrastSlider" min="-100" max="100" value="0" class="adjustment-slider">
+                                <span class="adjustment-value">0</span>
+                            </div>
+                            <div class="adjustment-item">
+                                <label>Độ bão hòa</label>
+                                <input type="range" id="saturationSlider" min="-100" max="100" value="0" class="adjustment-slider">
+                                <span class="adjustment-value">0</span>
+                            </div>
+                            <div class="adjustment-item">
+                                <label>Độ nét</label>
+                                <input type="range" id="sharpnessSlider" min="0" max="200" value="100" class="adjustment-slider">
+                                <span class="adjustment-value">100</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Hiệu ứng đặc biệt</h3>
+                        <div class="effects-grid">
+                            <button class="effect-btn" data-effect="none">
+                                <i class="fas fa-times"></i>
+                                <span>Không</span>
+                            </button>
+                            <button class="effect-btn" data-effect="blur">
+                                <i class="fas fa-eye-slash"></i>
+                                <span>Làm mờ nền</span>
+                            </button>
+                            <button class="effect-btn" data-effect="particles">
+                                <i class="fas fa-sparkles"></i>
+                                <span>Hạt sáng</span>
+                            </button>
+                            <button class="effect-btn" data-effect="snow">
+                                <i class="fas fa-snowflake"></i>
+                                <span>Tuyết rơi</span>
+                            </button>
+                            <button class="effect-btn" data-effect="hearts">
+                                <i class="fas fa-heart"></i>
+                                <span>Tim bay</span>
+                            </button>
+                            <button class="effect-btn" data-effect="confetti">
+                                <i class="fas fa-star"></i>
+                                <span>Pháo giấy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frames Panel -->
+                <div id="framesPanel" class="panel-content">
+                    <div class="control-section">
+                        <h3>Khung ảnh cơ bản</h3>
+                        <div class="frame-grid">
+                            <div class="frame-card active" data-frame="none">
+                                <div class="frame-preview no-frame">
+                                    <i class="fas fa-times"></i>
+                                </div>
+                                <span>Không khung</span>
+                            </div>
+                            <div class="frame-card" data-frame="polaroid">
+                                <div class="frame-preview polaroid-frame"></div>
+                                <span>Polaroid</span>
+                            </div>
+                            <div class="frame-card" data-frame="vintage">
+                                <div class="frame-preview vintage-frame"></div>
+                                <span>Vintage</span>
+                            </div>
+                            <div class="frame-card" data-frame="modern">
+                                <div class="frame-preview modern-frame"></div>
+                                <span>Hiện đại</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Khung sự kiện</h3>
+                        <div class="frame-grid">
+                            <div class="frame-card" data-frame="birthday">
+                                <div class="frame-preview birthday-frame">🎂</div>
+                                <span>Sinh nhật</span>
+                            </div>
+                            <div class="frame-card" data-frame="wedding">
+                                <div class="frame-preview wedding-frame">💒</div>
+                                <span>Cưới hỏi</span>
+                            </div>
+                            <div class="frame-card" data-frame="christmas">
+                                <div class="frame-preview christmas-frame">🎄</div>
+                                <span>Giáng sinh</span>
+                            </div>
+                            <div class="frame-card" data-frame="halloween">
+                                <div class="frame-preview halloween-frame">🎃</div>
+                                <span>Halloween</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Stickers & Text</h3>
+                        <div class="sticker-toolbar">
+                            <button id="addTextBtn" class="toolbar-btn">
+                                <i class="fas fa-plus"></i>
+                                <span>Thêm text</span>
+                            </button>
+                            <button id="addStickerBtn" class="toolbar-btn">
+                                <i class="fas fa-smile"></i>
+                                <span>Sticker</span>
+                            </button>
+                            <button id="clearElementsBtn" class="toolbar-btn">
+                                <i class="fas fa-trash"></i>
+                                <span>Xóa hết</span>
+                            </button>
+                        </div>
+                        <div class="sticker-categories">
+                            <div class="category-tabs">
+                                <button class="category-tab active" data-category="emoji">😀</button>
+                                <button class="category-tab" data-category="hearts">❤️</button>
+                                <button class="category-tab" data-category="stars">⭐</button>
+                                <button class="category-tab" data-category="party">🎉</button>
+                            </div>
+                            <div class="sticker-grid" id="stickerGrid">
+                                <!-- Stickers will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Panel -->
+                <div id="aiPanel" class="panel-content">
+                    <div class="control-section">
+                        <h3>AI Photo Enhancement</h3>
+                        <div class="ai-features">
+                            <button class="ai-feature-btn" data-ai="enhance">
+                                <i class="fas fa-magic"></i>
+                                <div class="feature-info">
+                                    <span>Auto Enhance</span>
+                                    <small>Tự động cải thiện chất lượng</small>
+                                </div>
+                            </button>
+                            <button class="ai-feature-btn" data-ai="background">
+                                <i class="fas fa-cut"></i>
+                                <div class="feature-info">
+                                    <span>Remove Background</span>
+                                    <small>Xóa nền tự động</small>
+                                </div>
+                            </button>
+                            <button class="ai-feature-btn" data-ai="style">
+                                <i class="fas fa-palette"></i>
+                                <div class="feature-info">
+                                    <span>Style Transfer</span>
+                                    <small>Chuyển đổi phong cách nghệ thuật</small>
+                                </div>
+                            </button>
+                            <button class="ai-feature-btn" data-ai="retouch">
+                                <i class="fas fa-user-edit"></i>
+                                <div class="feature-info">
+                                    <span>Portrait Retouch</span>
+                                    <small>Làm đẹp chân dung</small>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>AI Backgrounds</h3>
+                        <div class="ai-bg-grid">
+                            <div class="ai-bg-card" data-bg="beach">
+                                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=120&h=80&fit=crop&q=80" alt="Beach">
+                                <span>Bãi biển</span>
+                            </div>
+                            <div class="ai-bg-card" data-bg="forest">
+                                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=120&h=80&fit=crop&q=80" alt="Forest">
+                                <span>Rừng</span>
+                            </div>
+                            <div class="ai-bg-card" data-bg="city">
+                                <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=120&h=80&fit=crop&q=80" alt="City">
+                                <span>Thành phố</span>
+                            </div>
+                            <div class="ai-bg-card" data-bg="space">
+                                <img src="https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=120&h=80&fit=crop&q=80" alt="Space">
+                                <span>Không gian</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-section">
+                        <h3>Face Detection & AR</h3>
+                        <div class="ar-controls">
+                            <div class="setting-item">
+                                <label>Face Tracking</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="faceTrackingToggle">
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>AR Filters</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="arFiltersToggle">
+                                    <span class="toggle-slider"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ar-filter-grid">
+                            <button class="ar-filter-btn" data-ar="glasses">
+                                <i class="fas fa-glasses"></i>
+                                <span>Kính</span>
+                            </button>
+                            <button class="ar-filter-btn" data-ar="hat">
+                                <i class="fas fa-hat-wizard"></i>
+                                <span>Mũ</span>
+                            </button>
+                            <button class="ar-filter-btn" data-ar="mustache">
+                                <i class="fas fa-user-secret"></i>
+                                <span>Râu</span>
+                            </button>
+                            <button class="ar-filter-btn" data-ar="crown">
+                                <i class="fas fa-crown"></i>
+                                <span>Vương miện</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Actions Bar -->
+        <div class="bottom-actions">
+            <div class="action-group">
+                <button id="undoBtn" class="action-btn" disabled>
+                    <i class="fas fa-undo"></i>
+                    <span>Hoàn tác</span>
+                </button>
+                <button id="redoBtn" class="action-btn" disabled>
+                    <i class="fas fa-redo"></i>
+                    <span>Làm lại</span>
+                </button>
+            </div>
+            
+            <div class="action-group">
+                <button id="savePresetBtn" class="action-btn">
+                    <i class="fas fa-save"></i>
+                    <span>Lưu preset</span>
+                </button>
+                <button id="loadPresetBtn" class="action-btn">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Tải preset</span>
+                </button>
+            </div>
+            
+            <div class="action-group">
+                <div class="cloud-status">
+                    <i class="fas fa-cloud" id="cloudIcon"></i>
+                    <span id="cloudStatus">Đang đồng bộ...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Gallery Modal -->
+    <div id="galleryModal" class="modal-overlay">
+        <div class="modal-container large">
+            <div class="modal-header">
+                <h2><i class="fas fa-images"></i> Thư viện ảnh</h2>
+                <div class="modal-actions">
+                    <button id="selectModeBtn" class="btn-secondary">Chọn nhiều</button>
+                    <button id="uploadBtn" class="btn-secondary">
+                        <i class="fas fa-upload"></i>
+                        Tải lên
+                    </button>
+                    <button id="closeGalleryBtn" class="btn-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="gallery-filters">
+                <button class="filter-tab active" data-filter="all">Tất cả</button>
+                <button class="filter-tab" data-filter="today">Hôm nay</button>
+                <button class="filter-tab" data-filter="week">Tuần này</button>
+                <button class="filter-tab" data-filter="favorites">Yêu thích</button>
+            </div>
+            
+            <div id="galleryGrid" class="gallery-grid-container">
+                <!-- Photos will be loaded here -->
+            </div>
+            
+            <div class="gallery-pagination">
+                <button id="prevPageBtn" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span id="pageInfo">Trang 1 / 1</span>
+                <button id="nextPageBtn" class="pagination-btn" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Preview Modal -->
+    <div id="previewModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Xem trước ảnh</h2>
+                <button id="closePreviewBtn" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="preview-container">
+                <img id="previewImage" alt="Preview">
+                <div class="preview-info">
+                    <span id="previewDate"></span>
+                    <span id="previewSize"></span>
+                </div>
+            </div>
+            
+            <div class="preview-actions">
+                <button id="editPhotoBtn" class="btn-primary">
+                    <i class="fas fa-edit"></i>
+                    Chỉnh sửa
+                </button>
+                <button id="sharePhotoBtn" class="btn-secondary">
+                    <i class="fas fa-share"></i>
+                    Chia sẻ
+                </button>
+                <button id="downloadPhotoBtn" class="btn-secondary">
+                    <i class="fas fa-download"></i>
+                    Tải xuống
+                </button>
+                <button id="favoriteBtn" class="btn-secondary">
+                    <i class="fas fa-heart"></i>
+                    Yêu thích
+                </button>
+                <button id="deletePhotoBtn" class="btn-danger">
+                    <i class="fas fa-trash"></i>
+                    Xóa
+                </button>
+            </div>
+            
+            <div id="shareOptions" class="share-options" style="display: none;">
+                <div class="share-grid">
+                    <button class="share-btn" data-platform="facebook">
+                        <i class="fab fa-facebook"></i>
+                        <span>Facebook</span>
+                    </button>
+                    <button class="share-btn" data-platform="twitter">
+                        <i class="fab fa-twitter"></i>
+                        <span>Twitter</span>
+                    </button>
+                    <button class="share-btn" data-platform="instagram">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </button>
+                    <button class="share-btn" data-platform="whatsapp">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WhatsApp</span>
+                    </button>
+                    <button class="share-btn" data-platform="email">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </button>
+                    <button class="share-btn" data-platform="link">
+                        <i class="fas fa-link"></i>
+                        <span>Copy Link</span>
+                    </button>
+                </div>
+                <div id="qrCode" class="qr-code-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Cài đặt</h2>
+                <button id="closeSettingsBtn" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="settings-tabs">
+                <button class="settings-tab active" data-tab="general">Tổng quát</button>
+                <button class="settings-tab" data-tab="camera">Camera</button>
+                <button class="settings-tab" data-tab="storage">Lưu trữ</button>
+                <button class="settings-tab" data-tab="advanced">Nâng cao</button>
+            </div>
+            
+            <div class="settings-content">
+                <!-- General Settings -->
+                <div id="generalSettings" class="settings-panel active">
+                    <div class="setting-group">
+                        <h3>Giao diện</h3>
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select id="themeSelect" class="setting-select">
+                                <option value="auto">Tự động</option>
+                                <option value="light">Sáng</option>
+                                <option value="dark">Tối</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Ngôn ngữ</label>
+                            <select id="languageSelect" class="setting-select">
+                                <option value="vi">Tiếng Việt</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Âm thanh</h3>
+                        <div class="setting-item">
+                            <label>Âm thanh chụp ảnh</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="shutterSoundToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Âm thanh countdown</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="countdownSoundToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Âm lượng</label>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="70" class="setting-slider">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Camera Settings -->
+                <div id="cameraSettings" class="settings-panel">
+                    <div class="setting-group">
+                        <h3>Chất lượng</h3>
+                        <div class="setting-item">
+                            <label>Độ phân giải mặc định</label>
+                            <select id="defaultResolutionSelect" class="setting-select">
+                                <option value="1920x1080">Full HD (1920x1080)</option>
+                                <option value="1280x720">HD (1280x720)</option>
+                                <option value="3840x2160">4K (3840x2160)</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Chất lượng JPEG</label>
+                            <input type="range" id="jpegQualitySlider" min="0.1" max="1" step="0.1" value="0.9" class="setting-slider">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Tính năng</h3>
+                        <div class="setting-item">
+                            <label>Tự động lấy nét</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="autofocusSetting" checked>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Ổn định hình ảnh</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="stabilizationToggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Storage Settings -->
+                <div id="storageSettings" class="settings-panel">
+                    <div class="setting-group">
+                        <h3>Lưu trữ cục bộ</h3>
+                        <div class="storage-info">
+                            <div class="storage-item">
+                                <span>Đã sử dụng:</span>
+                                <span id="storageUsed">0 MB</span>
+                            </div>
+                            <div class="storage-item">
+                                <span>Có sẵn:</span>
+                                <span id="storageAvailable">-- MB</span>
+                            </div>
+                        </div>
+                        <button id="clearStorageBtn" class="btn-danger">Xóa tất cả ảnh</button>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Cloud Storage</h3>
+                        <div class="setting-item">
+                            <label>Tự động tải lên</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="autoUploadToggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Kết nối Supabase</label>
+                            <div class="connection-status" id="supabaseStatus">
+                                <i class="fas fa-circle offline"></i>
+                                <span>Offline</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Advanced Settings -->
+                <div id="advancedSettings" class="settings-panel">
+                    <div class="setting-group">
+                        <h3>Performance</h3>
+                        <div class="setting-item">
+                            <label>GPU Acceleration</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="gpuAccelToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>WebGL Support</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="webglToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Developer</h3>
+                        <div class="setting-item">
+                            <label>Debug Mode</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="debugToggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label>Performance Monitor</label>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="perfMonitorToggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Reset</h3>
+                        <button id="resetSettingsBtn" class="btn-secondary">Khôi phục cài đặt</button>
+                        <button id="exportSettingsBtn" class="btn-secondary">Xuất cài đặt</button>
+                        <button id="importSettingsBtn" class="btn-secondary">Nhập cài đặt</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Text Editor Modal -->
+    <div id="textEditorModal" class="modal-overlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2>Chỉnh sửa text</h2>
+                <button id="closeTextEditorBtn" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="text-editor-content">
+                <div class="text-input-group">
+                    <textarea id="textInput" placeholder="Nhập text của bạn..."></textarea>
+                </div>
+                
+                <div class="text-styling">
+                    <div class="style-group">
+                        <label>Font</label>
+                        <select id="fontSelect" class="setting-select">
+                            <option value="Inter">Inter</option>
+                            <option value="Poppins">Poppins</option>
+                            <option value="Arial">Arial</option>
+                            <option value="Georgia">Georgia</option>
+                        </select>
+                    </div>
+                    
+                    <div class="style-group">
+                        <label>Kích thước</label>
+                        <input type="range" id="fontSizeSlider" min="12" max="72" value="24" class="setting-slider">
+                        <span id="fontSizeValue">24px</span>
+                    </div>
+                    
+                    <div class="style-group">
+                        <label>Màu</label>
+                        <div class="color-picker">
+                            <input type="color" id="textColorPicker" value="#ffffff">
+                            <div class="color-presets">
+                                <div class="color-preset" data-color="#ffffff"></div>
+                                <div class="color-preset" data-color="#000000"></div>
+                                <div class="color-preset" data-color="#ff0000"></div>
+                                <div class="color-preset" data-color="#00ff00"></div>
+                                <div class="color-preset" data-color="#0000ff"></div>
+                                <div class="color-preset" data-color="#ffff00"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="style-group">
+                        <label>Kiểu</label>
+                        <div class="text-style-buttons">
+                            <button id="boldBtn" class="style-btn">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button id="italicBtn" class="style-btn">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button id="underlineBtn" class="style-btn">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-effects">
+                    <div class="effect-group">
+                        <label>Hiệu ứng</label>
+                        <div class="effect-buttons">
+                            <button class="effect-btn" data-effect="shadow">Đổ bóng</button>
+                            <button class="effect-btn" data-effect="outline">Viền</button>
+                            <button class="effect-btn" data-effect="glow">Phát sáng</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button id="cancelTextBtn" class="btn-secondary">Hủy</button>
+                <button id="applyTextBtn" class="btn-primary">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loadingText">Đang xử lý...</p>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <!-- Audio Elements -->
+    <audio id="shutterSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwW" type="audio/wav">
+    </audio>
+    <audio id="countdownSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRt4CAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YboCAAC4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4QEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAuLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4QEBA" type="audio/wav">
+    </audio>
+
+    <!-- Scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
